@@ -6,7 +6,7 @@
 ![license](https://img.shields.io/badge/license-MIT-blue)
 ![c%2B%2B](https://img.shields.io/badge/C%2B%2B-17-00599C)
 ![qt](https://img.shields.io/badge/Qt-6.5%2B%20QML-41CD52)
-![python](https://img.shields.io/badge/Python-3.10%2B-3776AB)
+![onnxruntime](https://img.shields.io/badge/ONNXRuntime-C%2B%2B%20API-005CED)
 
 - **负责人**：emma2026555
 - **周期**：2026-12-14 ~ 2027-03-07（12 周）
@@ -52,7 +52,7 @@
 
 ### 方向三：复盘分析平台（差异化加分，第 10 周起）
 
-- 遥测入库（SQLite → TimescaleDB 可选），按场次/机器人维度查询
+- 遥测入库（SQLite3 C API），按场次/机器人维度查询
 - 指标看板：命中率、功率曲线、掉血时间线、视觉掉帧统计
 - AI 复盘：LLM 把一场比赛的遥测 + 告警 + 视频时间轴写成一份复盘报告
 - 一键导出：Markdown/PDF 周报，直接贴到队伍文档
@@ -87,12 +87,12 @@
 | 客户端 | C++17 + Qt 6.5（QML） + CMake | 与官方客户端/多数高校客户端同生态，跨平台 |
 | 协议 | 手写帧解析（CRC8/CRC16） + 单元测试 | 不依赖第三方协议库，帧格式见 [架构与协议](docs/架构与协议.md) |
 | 视频 | FFmpeg（解码） + NVDEC/DXVA 硬解 | 双路 1080p@30 解码，端到端目标 < 120 ms |
-| 视觉 | Python 3.10 + OpenCV + ONNXRuntime/TensorRT + Ultralytics | 训练与推理分离，客户端只做展示与调度 |
-| 数据 | SQLite（本地） / TimescaleDB（可选） | 遥测与录像索引 |
-| Web | React + Vite + ECharts + FastAPI | 方向三看板 |
+| 视觉 | C++ + OpenCV + ONNXRuntime C++ API / TensorRT C++ | 客户端内推理，模型由离线训练导出 ONNX |
+| 数据 | SQLite3（C API） | 遥测与录像索引，无需额外服务 |
+| 分析看板 | Qt Charts / Qt Quick Canvas | 方向三看板内嵌客户端，不引入 JS 前端 |
 | 工程 | GitHub Actions、clang-format、CTest、语义化版本 | 每次 push 自动编译 + 跑单测 |
 
-> 若队伍已统一 Dear ImGui / Electron 技术栈，整份方案的第 5 章给出了替换路径（保留协议层与数据层，替换表现层），不影响 12 周排期。
+> **全栈 C++17**：客户端、协议、视觉推理、数据存储、模拟器、分析看板全部用 C++ 编写，不引入 Python/JS 运行时。模型由离线训练环境导出为 ONNX，客户端用 ONNXRuntime C++ API 加载。
 
 ---
 
@@ -107,7 +107,7 @@ rm26-vision-console/
 │   ├── src/referee/         # 裁判系统协议解析（已实现 + 单测）
 │   └── tests/
 ├── tools/
-│   └── mock_referee_server.py   # 假数据源，无硬件也能开发
+│   └── mock_referee_server.cpp  # 假数据源（C++），无硬件也能开发
 ├── weekly/                  # 每周进度（W01..W12）
 ├── .github/workflows/       # CI
 └── LICENSE
@@ -123,10 +123,10 @@ cd client
 g++ -std=c++17 -O2 -Isrc tests/test_protocol.cpp src/referee/protocol.cpp -o test_protocol
 ./test_protocol
 
-# 2. 起一个假数据源，模拟赛事引擎推送
-python tools/mock_referee_server.py --port 8888 --rate 10
+# 2. 起一个假数据源（同一次构建产出），模拟赛事引擎推送
+./client/build/rvc_mock_server --port 8888 --rate 10
 
-# 3. CMake 用户
+# 3. 用 CMake 构建全部目标并跑测试
 cmake -S client -B client/build && cmake --build client/build && ctest --test-dir client/build
 ```
 

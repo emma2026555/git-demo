@@ -23,6 +23,3 @@ jobs:
 
       - name: Test
         run: ctest --test-dir client/build -C Release --output-on-failure
-
-      - name: Mock server self-test
-        run: python tools/mock_referee_server.py --selftest

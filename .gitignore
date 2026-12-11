@@ -1,0 +1,46 @@
+# 构建产物
+build/
+out/
+dist/
+*.exe
+*.dll
+*.so
+*.dylib
+*.obj
+*.o
+*.ilk
+*.pdb
+
+# CMake / IDE
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+compile_commands.json
+.vs/
+.idea/
+.vscode/
+*.user
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+
+# Node
+node_modules/
+package-lock.json.bak
+
+# 数据与录像（体积大，不入库）
+datasets/
+recordings/
+*.rvc
+*.mp4
+*.avi
+*.bag
+
+# 本地配置
+*.local.json
+.env

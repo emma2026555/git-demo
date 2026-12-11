@@ -1,0 +1,28 @@
+name: build
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure
+        run: cmake -S client -B client/build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build client/build --config Release
+
+      - name: Test
+        run: ctest --test-dir client/build -C Release --output-on-failure
+
+      - name: Mock server self-test
+        run: python tools/mock_referee_server.py --selftest
